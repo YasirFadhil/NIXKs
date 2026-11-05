@@ -1,19 +1,17 @@
-{ ... }:
-
-{
+{config, ...}: {
   hardware.bluetooth = {
     enable = true;
     powerOnBoot = true;
   };
-  networking.hostName = "nixosss";
+  networking.hostName = config.var.hostname;
   networking.networkmanager.enable = true;
   programs.kdeconnect.enable = true;
   programs.localsend.enable = true;
- # programs.winbox = {
-   # enable = true;
-   # openFirewall = true;
-   # package = pkgs.winbox;
- # };
+  # programs.winbox = {
+  # enable = true;
+  # openFirewall = true;
+  # package = pkgs.winbox;
+  # };
   services.blueman.enable = true;
   services.cloudflare-warp.enable = true;
   services.cloudflare-warp.openFirewall = true;
@@ -41,13 +39,16 @@
   # networking.proxy.default = "http://user:password@proxy:port/";
   # networking.proxy.noProxy = "127.0.0.1,localhost,internal.domain";
 
-# Firewall
+  # Firewall
   networking.firewall = {
     enable = true;
     allowedTCPPorts = [80 443 1935 3000 8080 8081 8292 9000 4321];
-    allowedUDPPorts = [ 3478 3479 5678 20561 53 67 68 ];
+    allowedUDPPorts = [3478 3479 5678 20561 53 67 68];
     allowedTCPPortRanges = [
-      { from = 1714; to = 1764; }
+      {
+        from = 1714;
+        to = 1764;
+      }
     ];
     allowedUDPPortRanges = [
       {
@@ -55,7 +56,7 @@
         to = 50000;
       }
     ];
-    trustedInterfaces = [ "virbr0" ];
+    trustedInterfaces = ["virbr0"];
   };
 
   # networking = {

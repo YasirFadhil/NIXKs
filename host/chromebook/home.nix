@@ -16,6 +16,7 @@
     # ../../home/systems/waybar
 
     # programs
+    # ../../home/programs/chatgpt-desk
     # ../../home/programs/claude-desk
     ../../home/programs/fastfetch
     # ../../home/programs/foot

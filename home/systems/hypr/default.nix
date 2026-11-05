@@ -170,8 +170,8 @@
         "$mainMod, N, exec, qs ipc call notifCenter toggle"
         "$mainMod, C, exec, qs ipc call controlCenter toggle"
         "$mainMod, B, exec, qs ipc call battery toggle"
-        ", Print, exec, ~/.config/quickshell/scripts/screenshot.sh full"
-        "SHIFT, Print, exec, ~/.config/quickshell/scripts/screenshot.sh region"
+        # ", Print, exec, ~/.config/quickshell/scripts/screenshot.sh full"
+        # "SHIFT, Print, exec, ~/.config/quickshell/scripts/screenshot.sh region"
       ]
       ++ workspaceBinds;
 
@@ -190,6 +190,8 @@
     ];
 
     bindl = [
+      ", Print, exec, ~/.config/quickshell/scripts/screenshot.sh full"
+      "SHIFT, Print, exec, ~/.config/quickshell/scripts/screenshot.sh region"
       ", XF86AudioNext, exec, playerctl next"
       ", XF86AudioPause, exec, playerctl play-pause"
       ", XF86AudioPlay, exec, playerctl play-pause"

@@ -94,6 +94,11 @@
       url = "github:nmcbride/claude-desktop-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # chatgpt-desktop = {
+    # url = "github:B-Shinchan/chatgpt-desktop-nixos";
+    # inputs.nixpkgs.follows = "nixpkgs";
+    # };
   };
 
   outputs = {
@@ -206,8 +211,9 @@
         programs.hyprland = {
           enable = true;
           withUWSM = true;
-          package = inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.hyprland;
-          portalPackage = inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.xdg-desktop-portal-hyprland;
+
+          package = pkgs.hyprland;
+          portalPackage = pkgs.xdg-desktop-portal-hyprland;
         };
         # programs.niri = {
         #   enable = true;

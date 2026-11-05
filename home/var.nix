@@ -1,8 +1,8 @@
-{ config, ... }: {
+{config, ...}: {
   imports = [../nixos/var-conf.nix];
 
   config.var = {
-    # hostname = "nixos";
+    hostname = "nixosss";
     username = "yasirfadhil";
     configDirectory = "/home/${config.var.username}/.config/nixos";
     # configDirectory =

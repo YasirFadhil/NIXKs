@@ -129,7 +129,7 @@ with pkgs; [
   fastfetch
 
   # Text Editor Alt
-  onlyoffice-desktopeditors
+  # onlyoffice-desktopeditors
 
   # Games
   # steam-run

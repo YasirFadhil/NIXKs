@@ -1,6 +1,4 @@
-{ lib, ... }:
-
-{
+{lib, ...}: {
   options = {
     var = lib.mkOption {
       type = lib.types.submodule {
@@ -36,6 +34,10 @@
               email = "";
             };
             description = "Git configuration";
+          };
+          hostname = lib.mkOption {
+            type = lib.types.str;
+            description = "Hostname for the system";
           };
         };
       };

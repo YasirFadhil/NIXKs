@@ -23,7 +23,8 @@
         animate = true;
         # animation = "cmatrix";
         hide_borders = true;
-        clock = "%c";
+        # clock = "%c";
+        clock = "%I:%M %p";
         bigclock = true;
         hide_f1_commands = true;
       };

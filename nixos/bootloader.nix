@@ -33,6 +33,7 @@
 
     kernelParams = [
       "snd_intel_dspcfg.dsp_driver=3"
+      # "usbcore.autosuspend=-1"
       # "intel_idle.max_cstate=1"
       # "i915.enable_psr=0"
       # "i915.enable_dc=0"
