@@ -138,7 +138,7 @@
 
   # Allow insecure packages
   nixpkgs.config.permittedInsecurePackages = [
-    "ventoy-1.1.17"
+    "ventoy-1.1.18"
   ];
 
   # nixpkgs.config.allowUnfreePredicate = pkg:
