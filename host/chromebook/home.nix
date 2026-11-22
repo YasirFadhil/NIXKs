@@ -30,7 +30,7 @@
     ../../home/programs/spicetify
     ../../home/programs/starship
     ../../home/programs/swappy
-    # ../../home/programs/zed
+    ../../home/programs/zed
     # ../../home/programs/zen
     ../../home/programs/zsh
 
@@ -77,12 +77,17 @@
 
     git = {
       enable = true;
-      package = pkgs.git.override {withLibsecret = true;};
+      package = pkgs.git;
 
       settings = {
         user.name = config.var.git.username;
         user.email = config.var.git.email;
-        credential.helper = "libsecret";
+
+        credential = {
+          helper = "manager";
+          credentialStore = "secretservice";
+          gitHubAuthModes = "browser";
+        };
       };
     };
 

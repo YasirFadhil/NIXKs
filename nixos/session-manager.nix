@@ -52,6 +52,7 @@
   # Enable the GNOME Desktop Environment.
   services.desktopManager.gnome.enable = false;
   services.gnome.gnome-keyring.enable = true;
+  services.gnome.at-spi2-core.enable = true;
   services.udisks2.enable = true;
   services.gvfs.enable = true;
   services.upower.enable = true;

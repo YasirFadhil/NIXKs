@@ -22,7 +22,8 @@
       email = "yasirfadhil46@gmail.com";
     };
 
-    powerKeyAction = "suspend";
+    # powerKeyAction = "suspend";
+    powerKeyAction = "ignore";
 
     # Choose your theme variables here
     # theme = import ./themes/var/nixy.nix;

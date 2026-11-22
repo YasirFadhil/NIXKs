@@ -34,11 +34,12 @@ with pkgs; [
   nixd
   nixf
   nodejs
-  # zed-editor
+  zed-editor
   vim
   neovim
-  # antigravity-cli
+  antigravity-cli
   antigravity-ide
+  git-credential-manager
   # git
   # github-copilot-cli
   # pywal

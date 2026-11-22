@@ -1,231 +1,42 @@
 {lib, ...}: let
-  # Convert the familiar Hyprland-style settings into Hyprland Lua API calls.
-  toLuaSettings = import ./hyprland-transpiler.nix {inherit lib;};
+  lua = lib.generators.mkLuaInline;
 
-  workspaceBinds = builtins.concatLists (builtins.genList (i: let
-      ws = i + 1;
-      key = toString (lib.mod ws 10);
-    in [
-      "$mainMod, ${key}, workspace, ${toString ws}"
-      "$mainMod SHIFT, ${key}, movetoworkspace, ${toString ws}"
-    ])
+  workspaceBinds = builtins.concatLists (builtins.genList (
+      i: let
+        ws = i + 1;
+        key = toString (lib.mod ws 10);
+      in [
+        {
+          _args = [
+            (lua "mod .. \" + ${key}\"")
+            (lua "hl.dsp.focus({ workspace = \"${toString ws}\" })")
+          ];
+        }
+        {
+          _args = [
+            (lua "mod .. \" + SHIFT + ${key}\"")
+            (lua "hl.dsp.window.move({ workspace = \"${toString ws}\" })")
+          ];
+        }
+      ]
+    )
     10);
 
-  classicSettings = {
-    "$mainMod" = "SUPER";
-    "$terminal" = "kitty";
-    "$fileManager" = "nautilus";
-    "$menu" = "qs ipc call launcher toggle";
-
-    monitor = [
-      "eDP-1, 1366x768@60, 0x0, 1"
-      "DP-1, 1920x1080@60, 1366x0, 1"
-      "DP-2, 1920x1080@60, 3286x0, 1"
-      "preferred, auto, 0x0, 1"
-    ];
-
-    env = [
-      "XCURSOR_SIZE,24"
-      "HYPRCURSOR_SIZE,24"
-    ];
-
-    exec-once = [
-      "awww-daemon"
-      "bash -c 'source ~/.config/quickshell/state/icon-theme.env 2>/dev/null; export QS_ICON_THEME; exec qs -n'"
-      "wl-paste --type text --watch cliphist store"
-      "wl-paste --type image --watch cliphist store"
-    ];
-
-    general = {
-      gaps_in = 5;
-      gaps_out = 20;
-      border_size = 0;
-      "col.active_border" = "rgba(33ccffee) rgba(00ff99ee) 45deg";
-      "col.inactive_border" = "rgba(595959aa)";
-      resize_on_border = false;
-      allow_tearing = false;
-      layout = "scrolling";
-    };
-
-    # Matches the supplied hyprland.lua.bak baseline.
-    input = {
-      kb_layout = "us";
-      kb_variant = "";
-      kb_model = "";
-      kb_options = "";
-      kb_rules = "";
-      follow_mouse = 1;
-      sensitivity = 0;
-      touchpad = {
-        natural_scroll = true;
-      };
-    };
-
-    decoration = {
-      rounding = 10;
-      rounding_power = 2;
-      active_opacity = 0.94;
-      inactive_opacity = 0.96;
-      blur = {
-        enabled = true;
-        size = 4;
-        passes = 2;
-        vibrancy = 0.1696;
-      };
-      shadow = {
-        enabled = false;
-        range = 4;
-        render_power = 3;
-        # Decimal form of the Lua integer 0xee1a1a1a.
-        color = 3994681882;
-      };
-    };
-
-    animations = {
-      enabled = true;
-      bezier = [
-        "easeOutQuint, 0.23, 1, 0.32, 1"
-        "easeInOutCubic, 0.65, 0.05, 0.36, 1"
-        "linear, 0, 0, 1, 1"
-        "almostLinear, 0.5, 0.5, 0.75, 1"
-        "quick, 0.15, 0, 0.1, 1"
-      ];
-      # HyprNix extension: spring rows become hl.curve(... type = "spring").
-      spring = ["easy, 1, 238.1191, 24.21279333"];
-      animation = [
-        "global, 1, 10, default"
-        "border, 1, 5.39, easeOutQuint"
-        "windows, 1, 4.79, spring:easy"
-        "windowsIn, 1, 4.1, spring:easy, popin 87%"
-        "windowsOut, 1, 1.49, linear, popin 87%"
-        "fadeIn, 1, 1.73, almostLinear"
-        "fadeOut, 1, 1.46, almostLinear"
-        "fade, 1, 3.03, quick"
-        "layers, 1, 3.81, easeOutQuint"
-        "layersIn, 1, 4, easeOutQuint, fade"
-        "layersOut, 1, 1.5, linear, fade"
-        "fadeLayersIn, 1, 1.79, almostLinear"
-        "fadeLayersOut, 1, 1.39, almostLinear"
-        "workspaces, 1, 1.9, almostLinear, slidevert"
-        "workspacesIn, 1, 1.9, almostLinear, slidevert"
-        "workspacesOut, 1, 1.9, almostLinear, slidevert"
-        "zoomFactor, 1, 7, quick"
-      ];
-    };
-
-    dwindle = {
-      preserve_split = true;
-    };
-
-    master = {
-      new_status = "master";
-    };
-
-    scrolling = {
-      column_width = 0.89;
-      fullscreen_on_one_column = false;
-    };
-
-    misc = {
-      force_default_wallpaper = -1;
-      disable_hyprland_logo = false;
-    };
-
-    gesture = ["3, horizontal, workspace"];
-
-    # Present in the supplied hyprland.lua.bak reference. It only matches that
-    # device name; remove it if no such device exists on this machine.
-    device = [
-      {
-        name = "epic-mouse-v1";
-        sensitivity = -0.5;
-      }
-    ];
-
-    bind =
+  bind = key: dispatcher: flags: {
+    _args =
       [
-        "$mainMod, T, exec, $terminal"
-        "$mainMod, Q, killactive,"
-        "$mainMod, F, fullscreen,"
-        "$mainMod, M, exec, command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"
-        "$mainMod, E, exec, $fileManager"
-        "$mainMod ALT, F, togglefloating,"
-        "$mainMod ALT, P, pseudo,"
-        "$mainMod, J, layoutmsg, togglesplit"
-        "$mainMod, left, movefocus, l"
-        "$mainMod, right, movefocus, r"
-        "$mainMod, up, movefocus, u"
-        "$mainMod, down, movefocus, d"
-        "$mainMod, S, togglespecialworkspace, magic"
-        "$mainMod SHIFT, S, movetoworkspace, special:magic"
-        "$mainMod, mouse_down, workspace, e+1"
-        "$mainMod, mouse_up, workspace, e-1"
-        "$mainMod, SPACE, exec, qs ipc call launcher toggle"
-        "$mainMod SHIFT, W, exec, qs ipc call wallpaper toggle"
-        "$mainMod SHIFT, E, exec, qs ipc call emoji toggle"
-        "$mainMod, V, exec, qs ipc call clipboard toggle"
-        "$mainMod, P, exec, qs ipc call powermenu toggle"
-        "$mainMod ALT, L, exec, qs ipc call lockscreen toggle"
-        "$mainMod, D, exec, qs ipc call dashboard toggle"
-        "$mainMod, N, exec, qs ipc call notifCenter toggle"
-        "$mainMod, C, exec, qs ipc call controlCenter toggle"
-        "$mainMod, B, exec, qs ipc call battery toggle"
-        # ", Print, exec, ~/.config/quickshell/scripts/screenshot.sh full"
-        # "SHIFT, Print, exec, ~/.config/quickshell/scripts/screenshot.sh region"
+        key
+        (lua dispatcher)
       ]
-      ++ workspaceBinds;
-
-    bindm = [
-      "$mainMod, mouse:272, movewindow"
-      "$mainMod, mouse:273, resizewindow"
-    ];
-
-    bindel = [
-      ", XF86AudioRaiseVolume, exec, wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"
-      ", XF86AudioLowerVolume, exec, wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"
-      ", XF86MonBrightnessUp, exec, brightnessctl -e4 -n2 set 5%+"
-      ", XF86MonBrightnessDown, exec, brightnessctl -e4 -n2 set 5%-"
-      ", XF86AudioMute, exec, wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
-      ", XF86AudioMicMute, exec, wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"
-    ];
-
-    bindl = [
-      ", Print, exec, ~/.config/quickshell/scripts/screenshot.sh full"
-      "SHIFT, Print, exec, ~/.config/quickshell/scripts/screenshot.sh region"
-      ", XF86AudioNext, exec, playerctl next"
-      ", XF86AudioPause, exec, playerctl play-pause"
-      ", XF86AudioPlay, exec, playerctl play-pause"
-      ", XF86AudioPrev, exec, playerctl previous"
-    ];
-
-    # Extra flags for binds that cannot be expressed through legacy groups.
-    bindFlags = {
-      "SUPER + Q" = {repeating = true;};
-      "XF86AudioMute" = {repeating = true;};
-      "XF86AudioMicMute" = {repeating = true;};
-    };
-
-    windowrule = [
-      "match:class .*, suppress_event maximize"
-      "match:class ^$, match:title ^$, match:xwayland true, match:float true, match:fullscreen false, match:pin false, no_focus on"
-      "match:class hyprland-run, float on, move 20 monitor_h-120"
-    ];
-    windowRuleNames = [
-      "suppress-maximize-events"
-      "fix-xwayland-drags"
-      "move-hyprland-run"
-    ];
-
-    # Keep Hyprliquid options disabled in this rule until the plugin loads
-    # successfully. Re-enable effect/radius/highlight after ABI validation.
-    layerrule = [
-      "match:namespace ^quickshell:.*$, blur on, ignore_alpha 0.3"
-    ];
-    layerRuleNames = ["quickshell-blur"];
+      ++ lib.optional (flags != {}) flags;
   };
+
+  commandBind = key: command: flags:
+    bind key "hl.dsp.exec_cmd(${builtins.toJSON command})" flags;
+
+  repeating = {repeating = true;};
+  locked = {locked = true;};
 in {
-  # Intentionally do not import the upstream Hyprliquid HM module here:
-  # this configuration uses the custom package above to test an ABI-aligned build.
   imports = [
     ./modules/hyprlock.nix
     ./modules/hypridle.nix
@@ -236,13 +47,8 @@ in {
     package = null;
     portalPackage = null;
     configType = "lua";
-    systemd = {
-      enable = false;
-    };
+    systemd.enable = false;
 
-    settings = toLuaSettings classicSettings;
-
-    # Curves should be emitted before animations that refer to them.
     importantPrefixes = [
       "curve"
       "monitor"
@@ -256,6 +62,400 @@ in {
       "animation"
       "on"
     ];
+
+    settings = {
+      # Lua local variable: local mod = "SUPER"
+      mod._var = "SUPER";
+
+      # Monitor rules become hl.monitor({...}) calls.
+      monitor = [
+        {
+          output = "eDP-1";
+          mode = "1366x768@60";
+          position = "0x0";
+          scale = 1;
+        }
+        {
+          output = "DP-1";
+          mode = "1920x1080@60";
+          position = "1366x0";
+          scale = 1;
+        }
+        {
+          output = "DP-2";
+          mode = "1920x1080@60";
+          position = "3286x0";
+          scale = 1;
+        }
+        {
+          output = "";
+          mode = "preferred";
+          position = "auto";
+          scale = 1;
+        }
+      ];
+
+      # Positional API calls: hl.env("NAME", "VALUE")
+      env = [
+        {_args = ["XCURSOR_SIZE" "24"];}
+        {_args = ["HYPRCURSOR_SIZE" "24"];}
+      ];
+
+      # Native Lua config table: hl.config({...})
+      config = {
+        general = {
+          gaps_in = 5;
+          gaps_out = 20;
+          border_size = 0;
+          col = {
+            active_border = {
+              colors = ["rgba(33ccffee)" "rgba(00ff99ee)"];
+              angle = 45;
+            };
+            inactive_border = "rgba(595959aa)";
+          };
+          resize_on_border = false;
+          allow_tearing = false;
+          layout = "scrolling";
+        };
+
+        input = {
+          kb_layout = "us";
+          kb_variant = "";
+          kb_model = "";
+          kb_options = "";
+          kb_rules = "";
+          follow_mouse = 1;
+          sensitivity = 0;
+          touchpad.natural_scroll = true;
+        };
+
+        decoration = {
+          rounding = 10;
+          rounding_power = 2;
+          active_opacity = 0.94;
+          inactive_opacity = 0.96;
+          blur = {
+            enabled = true;
+            size = 4;
+            passes = 2;
+            vibrancy = 0.1696;
+          };
+          shadow = {
+            enabled = false;
+            range = 4;
+            render_power = 3;
+            color = "rgba(1a1a1aee)";
+          };
+        };
+
+        dwindle.preserve_split = true;
+        master.new_status = "master";
+
+        scrolling = {
+          column_width = 0.89;
+          fullscreen_on_one_column = false;
+        };
+
+        misc = {
+          force_default_wallpaper = -1;
+          disable_hyprland_logo = false;
+        };
+      };
+
+      # Curves: hl.curve(name, definition)
+      curve = [
+        {
+          _args = [
+            "easeOutQuint"
+            {
+              type = "bezier";
+              points = [[0.23 1.0] [0.32 1.0]];
+            }
+          ];
+        }
+        {
+          _args = [
+            "easeInOutCubic"
+            {
+              type = "bezier";
+              points = [[0.65 0.05] [0.36 1.0]];
+            }
+          ];
+        }
+        {
+          _args = [
+            "linear"
+            {
+              type = "bezier";
+              points = [[0.0 0.0] [1.0 1.0]];
+            }
+          ];
+        }
+        {
+          _args = [
+            "almostLinear"
+            {
+              type = "bezier";
+              points = [[0.5 0.5] [0.75 1.0]];
+            }
+          ];
+        }
+        {
+          _args = [
+            "quick"
+            {
+              type = "bezier";
+              points = [[0.15 0.0] [0.1 1.0]];
+            }
+          ];
+        }
+        {
+          _args = [
+            "easy"
+            {
+              type = "spring";
+              mass = 1;
+              stiffness = 238.1191;
+              damping = 24.21279333;
+            }
+          ];
+        }
+      ];
+
+      # Each list item becomes an hl.animation({...}) call.
+      animation = [
+        {
+          leaf = "global";
+          enabled = true;
+          speed = 10;
+          bezier = "default";
+        }
+        {
+          leaf = "border";
+          enabled = true;
+          speed = 5.39;
+          bezier = "easeOutQuint";
+        }
+        {
+          leaf = "windows";
+          enabled = true;
+          speed = 4.79;
+          spring = "easy";
+        }
+        {
+          leaf = "windowsIn";
+          enabled = true;
+          speed = 4.1;
+          spring = "easy";
+          style = "popin 87%";
+        }
+        {
+          leaf = "windowsOut";
+          enabled = true;
+          speed = 1.49;
+          bezier = "linear";
+          style = "popin 87%";
+        }
+        {
+          leaf = "fadeIn";
+          enabled = true;
+          speed = 1.73;
+          bezier = "almostLinear";
+        }
+        {
+          leaf = "fadeOut";
+          enabled = true;
+          speed = 1.46;
+          bezier = "almostLinear";
+        }
+        {
+          leaf = "fade";
+          enabled = true;
+          speed = 3.03;
+          bezier = "quick";
+        }
+        {
+          leaf = "layers";
+          enabled = true;
+          speed = 3.81;
+          bezier = "easeOutQuint";
+        }
+        {
+          leaf = "layersIn";
+          enabled = true;
+          speed = 4;
+          bezier = "easeOutQuint";
+          style = "fade";
+        }
+        {
+          leaf = "layersOut";
+          enabled = true;
+          speed = 1.5;
+          bezier = "linear";
+          style = "fade";
+        }
+        {
+          leaf = "fadeLayersIn";
+          enabled = true;
+          speed = 1.79;
+          bezier = "almostLinear";
+        }
+        {
+          leaf = "fadeLayersOut";
+          enabled = true;
+          speed = 1.39;
+          bezier = "almostLinear";
+        }
+        {
+          leaf = "workspaces";
+          enabled = true;
+          speed = 1.9;
+          bezier = "almostLinear";
+          style = "slidevert";
+        }
+        {
+          leaf = "workspacesIn";
+          enabled = true;
+          speed = 1.9;
+          bezier = "almostLinear";
+          style = "slidevert";
+        }
+        {
+          leaf = "workspacesOut";
+          enabled = true;
+          speed = 1.9;
+          bezier = "almostLinear";
+          style = "slidevert";
+        }
+        {
+          leaf = "zoomFactor";
+          enabled = true;
+          speed = 7;
+          bezier = "quick";
+        }
+      ];
+
+      device = [
+        {
+          name = "epic-mouse-v1";
+          sensitivity = -0.5;
+        }
+      ];
+
+      gesture = [
+        {
+          fingers = 3;
+          direction = "horizontal";
+          action = "workspace";
+        }
+      ];
+
+      # Native named window rules.
+      window_rule = [
+        {
+          name = "suppress-maximize-events";
+          match.class = ".*";
+          suppress_event = "maximize";
+        }
+        {
+          name = "fix-xwayland-drags";
+          match = {
+            class = "^$";
+            title = "^$";
+            xwayland = true;
+            float = true;
+            fullscreen = false;
+            pin = false;
+          };
+          no_initial_focus = true;
+        }
+        {
+          name = "move-hyprland-run";
+          match.class = "hyprland-run";
+          float = true;
+          move = "20 monitor_h-120";
+        }
+      ];
+
+      layer_rule = [
+        {
+          name = "quickshell-blur";
+          match.namespace = "^quickshell:.*$";
+          blur = true;
+          ignore_alpha = 0.3;
+        }
+      ];
+
+      # Startup hook. exec_cmd is asynchronous and does not block the event loop.
+      on = {
+        _args = [
+          "hyprland.start"
+          (lua ''
+            function()
+              hl.exec_cmd("awww-daemon")
+              hl.exec_cmd("bash -c 'source ~/.config/quickshell/state/icon-theme.env 2>/dev/null; export QS_ICON_THEME; exec qs -n'")
+              hl.exec_cmd("wl-paste --type text --watch cliphist store")
+              hl.exec_cmd("wl-paste --type image --watch cliphist store")
+            end
+          '')
+        ];
+      };
+
+      bind =
+        [
+          (bind (lua "mod .. \" + T\"") "hl.dsp.exec_cmd(\"kitty\")" {})
+          (bind (lua "mod .. \" + Q\"") "hl.dsp.window.close()" repeating)
+          (bind (lua "mod .. \" + F\"") "hl.dsp.window.fullscreen()" {})
+          (bind (lua "mod .. \" + M\"")
+            "hl.dsp.exec_cmd(\"sh -lc 'command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch \\\\\\\"hl.dsp.exit()\\\\\\\"'\")" {})
+          (bind (lua "mod .. \" + E\"") "hl.dsp.exec_cmd(\"nautilus\")" {})
+          (bind (lua "mod .. \" + ALT + F\"") "hl.dsp.window.float({ action = \"toggle\" })" {})
+          (bind (lua "mod .. \" + ALT + P\"") "hl.dsp.window.pseudo()" {})
+          (bind (lua "mod .. \" + J\"") "hl.dsp.layout(\"togglesplit\")" {})
+          (bind (lua "mod .. \" + LEFT\"") "hl.dsp.focus({ direction = \"left\" })" {})
+          (bind (lua "mod .. \" + RIGHT\"") "hl.dsp.focus({ direction = \"right\" })" {})
+          (bind (lua "mod .. \" + UP\"") "hl.dsp.focus({ direction = \"up\" })" {})
+          (bind (lua "mod .. \" + DOWN\"") "hl.dsp.focus({ direction = \"down\" })" {})
+          (bind (lua "mod .. \" + S\"") "hl.dsp.workspace.toggle_special(\"magic\")" {})
+          (bind (lua "mod .. \" + SHIFT + S\"") "hl.dsp.window.move({ workspace = \"special:magic\" })" {})
+          (bind (lua "mod .. \" + mouse_down\"") "hl.dsp.focus({ workspace = \"e+1\" })" {})
+          (bind (lua "mod .. \" + mouse_up\"") "hl.dsp.focus({ workspace = \"e-1\" })" {})
+          (commandBind (lua "mod .. \" + SPACE\"") "qs ipc call launcher toggle" {})
+          (commandBind (lua "mod .. \" + SHIFT + W\"") "qs ipc call wallpaper toggle" {})
+          (commandBind (lua "mod .. \" + SHIFT + E\"") "qs ipc call emoji toggle" {})
+          (commandBind (lua "mod .. \" + V\"") "qs ipc call clipboard toggle" {})
+          (commandBind (lua "mod .. \" + P\"") "qs ipc call powermenu toggle" {})
+          (commandBind (lua "mod .. \" + ALT + L\"") "qs ipc call lockscreen toggle" {})
+          (commandBind (lua "mod .. \" + D\"") "qs ipc call dashboard toggle" {})
+          (commandBind (lua "mod .. \" + N\"") "qs ipc call notifCenter toggle" {})
+          (commandBind (lua "mod .. \" + C\"") "qs ipc call controlCenter toggle" {})
+          (commandBind (lua "mod .. \" + B\"") "qs ipc call battery toggle" {})
+
+          # Single Power key toggles DPMS, with the documented timer workaround.
+          (bind "XF86PowerOff"
+            "function() hl.timer(function() hl.dispatch(hl.dsp.dpms({ action = \"toggle\" })) end, { timeout = 500, type = \"oneshot\" }) end"
+            {})
+
+          (bind (lua "mod .. \" + mouse:272\"") "hl.dsp.window.drag()" {mouse = true;})
+          (bind (lua "mod .. \" + mouse:273\"") "hl.dsp.window.resize()" {mouse = true;})
+
+          (commandBind "XF86AudioRaiseVolume" "wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+" repeating)
+          (commandBind "XF86AudioLowerVolume" "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-" repeating)
+          (commandBind "XF86MonBrightnessUp" "brightnessctl -e4 -n2 set 5%+" repeating)
+          (commandBind "XF86MonBrightnessDown" "brightnessctl -e4 -n2 set 5%-" repeating)
+          (commandBind "XF86AudioMute" "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle" repeating)
+          (commandBind "XF86AudioMicMute" "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle" repeating)
+
+          (commandBind "Print" "~/.config/quickshell/scripts/screenshot.sh full" locked)
+          (commandBind "SHIFT + Print" "~/.config/quickshell/scripts/screenshot.sh region" locked)
+          (commandBind "XF86AudioNext" "playerctl next" locked)
+          (commandBind "XF86AudioPause" "playerctl play-pause" locked)
+          (commandBind "XF86AudioPlay" "playerctl play-pause" locked)
+          (commandBind "XF86AudioPrev" "playerctl previous" locked)
+        ]
+        ++ workspaceBinds;
+    };
   };
 
   services.hyprpolkitagent.enable = true;
