@@ -78,6 +78,7 @@
     # Screenshot Tools
     grim
     slurp
+    jq
 
     # Clipboard
     cliphist

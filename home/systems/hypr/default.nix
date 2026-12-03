@@ -36,6 +36,19 @@
 
   repeating = {repeating = true;};
   locked = {locked = true;};
+
+  powerToggle = ''
+    function()
+      if _G.power_busy then return end
+      _G.power_busy = true
+      hl.timer(function()
+        hl.dispatch(hl.dsp.dpms({ action = "toggle" }))
+      end, { timeout = 500, type = "oneshot" })
+      hl.timer(function()
+        _G.power_busy = false
+      end, { timeout = 1200, type = "oneshot" })
+    end
+  '';
 in {
   imports = [
     ./modules/hyprlock.nix
@@ -116,7 +129,8 @@ in {
           };
           resize_on_border = false;
           allow_tearing = false;
-          layout = "scrolling";
+          # layout = "scrolling";
+          layout = "dwindle";
         };
 
         input = {
@@ -131,7 +145,7 @@ in {
         };
 
         decoration = {
-          rounding = 10;
+          rounding = 12;
           rounding_power = 2;
           active_opacity = 0.94;
           inactive_opacity = 0.96;
@@ -312,21 +326,21 @@ in {
           enabled = true;
           speed = 1.9;
           bezier = "almostLinear";
-          style = "slidevert";
+          style = "slide";
         }
         {
           leaf = "workspacesIn";
           enabled = true;
           speed = 1.9;
           bezier = "almostLinear";
-          style = "slidevert";
+          style = "slide";
         }
         {
           leaf = "workspacesOut";
           enabled = true;
           speed = 1.9;
           bezier = "almostLinear";
-          style = "slidevert";
+          style = "slide";
         }
         {
           leaf = "zoomFactor";
@@ -433,9 +447,11 @@ in {
           (commandBind (lua "mod .. \" + B\"") "qs ipc call battery toggle" {})
 
           # Single Power key toggles DPMS, with the documented timer workaround.
-          (bind "XF86PowerOff"
-            "function() hl.timer(function() hl.dispatch(hl.dsp.dpms({ action = \"toggle\" })) end, { timeout = 500, type = \"oneshot\" }) end"
-            {})
+          # (bind "XF86PowerOff"
+          # "function() hl.timer(function() hl.dispatch(hl.dsp.dpms({ action = \"toggle\" })) end, { timeout = 500, type = \"oneshot\" }) end"
+          # {})
+
+          (bind "XF86PowerOff" powerToggle locked)
 
           (bind (lua "mod .. \" + mouse:272\"") "hl.dsp.window.drag()" {mouse = true;})
           (bind (lua "mod .. \" + mouse:273\"") "hl.dsp.window.resize()" {mouse = true;})
