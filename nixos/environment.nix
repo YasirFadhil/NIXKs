@@ -11,6 +11,7 @@
     seahorse
     wget
     curl
+    autokey
     # git
     efibootmgr
     mediawriter
@@ -25,6 +26,7 @@
     pamixer
     playerctl
     ffmpeg_7
+    mpris-scrobbler
 
     # Development Tools (System-wide)
     python3
@@ -96,6 +98,14 @@
     epiphany
     geary
     evince
+  ];
+
+  systemd.packages = [
+    pkgs.mpris-scrobbler
+  ];
+
+  systemd.user.services.mpris-scrobbler.wantedBy = [
+    "default.target"
   ];
 
   system.userActivationScripts = {

@@ -4,7 +4,7 @@
   ...
 }: {
   imports = [
-    inputs.nvf.homeManagerModules.default
+    inputs.nvf.homeModules.default
   ];
   programs.nvf = {
     enable = true;
@@ -299,6 +299,10 @@
         statusline = {
           lualine = {
             enable = true;
+            integrations.breadcrumbs = {
+              nvim-navic.enable = true;
+              navbuddy.enable = true;
+            };
           };
         };
         theme = {
@@ -474,10 +478,6 @@
           colorizer.enable = true;
           modes-nvim.enable = false; # the theme looks terrible with catppuccin
           illuminate.enable = true;
-          breadcrumbs = {
-            enable = true;
-            navbuddy.enable = true;
-          };
           smartcolumn = {
             enable = true;
             setupOpts.custom_colorcolumn = {

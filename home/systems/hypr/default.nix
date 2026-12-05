@@ -92,7 +92,7 @@ in {
           output = "DP-1";
           mode = "1920x1080@60";
           position = "1366x0";
-          scale = 1;
+          scale = 1.2;
         }
         {
           output = "DP-2";
