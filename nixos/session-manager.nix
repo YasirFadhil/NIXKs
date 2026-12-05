@@ -1,5 +1,4 @@
-{ pkgs, ... }:
-{
+{pkgs, ...}: {
   # Xserver
   services.xserver = {
     enable = true;
@@ -19,12 +18,21 @@
 
     # Ly Greeter
     ly = {
-      enable = false;
+      enable = true;
+      settings = {
+        animate = true;
+        # animation = "cmatrix";
+        hide_borders = true;
+        # clock = "%c";
+        clock = "%I:%M %p";
+        bigclock = true;
+        hide_f1_commands = true;
+      };
     };
-    
+
     # Cosmic greeter
     cosmic-greeter = {
-      enable = true;
+      enable = false;
     };
 
     # SDDM
@@ -36,17 +44,38 @@
         pkgs.sddm-astronaut
         (pkgs.sddm-astronaut.override {
           embeddedTheme = "pixel_sakura";
-         })
+        })
       ];
     };
   };
 
   # Enable the GNOME Desktop Environment.
-  services.desktopManager.gnome.enable = true;
+  services.desktopManager.gnome.enable = false;
   services.gnome.gnome-keyring.enable = true;
+  services.gnome.at-spi2-core.enable = true;
+  services.udisks2.enable = true;
   services.gvfs.enable = true;
+  services.upower.enable = true;
   programs.dconf.enable = true;
-  services.desktopManager.cosmic.enable = true;
+  services.desktopManager.cosmic.enable = false;
+  services.tlp = {
+    enable = true;
+    settings = {
+      # START_CHARGE_THRESH_BAT0 = 75;
+      # STOP_CHARGE_THRESH_BAT0 = 80;
+
+      CPU_SCALING_GOVERNOR_ON_AC = "performance";
+      CPU_SCALING_GOVERNOR_ON_BAT = "schedutil";
+
+      CPU_ENERGY_PERF_POLICY_ON_AC = "performance";
+      CPU_ENERGY_PERF_POLICY_ON_BAT = "balance_power";
+
+      CPU_MAX_PERF_ON_AC = 100;
+      CPU_MAX_PERF_ON_BAT = 70;
+    };
+  };
+
+  # 2. Izin Sudo Tanpa Password untuk Quickshell
 
   # Portal configuration for Wayland
   # xdg.portal = {
@@ -56,22 +85,21 @@
   #   ];
   #   config.common.default = "gnome";
   # };
-  
+
   xdg.portal = {
     enable = true;
     extraPortals = [
       pkgs.xdg-desktop-portal-gtk
-      pkgs.xdg-desktop-portal-hyprland
     ];
-    
+
     config = {
       common = {
-        default = [ "hyprland" "gtk" ];
+        default = ["hyprland" "gtk"];
       };
 
       hyprland = {
-        default = [ "hyprland" "gtk" ];
-        "org.freedesktop.impl.portal.Settings" = [ "gtk" ];
+        default = ["hyprland" "gtk"];
+        "org.freedesktop.impl.portal.Settings" = ["gtk"];
       };
     };
   };
@@ -84,4 +112,21 @@
 
   # Enable systemd user services in PAM
   security.pam.services.gdm.enableGnomeKeyring = true;
+  security.polkit.enable = true;
+
+  security.sudo.extraRules = [
+    {
+      users = ["yasirfadhil"];
+      commands = [
+        {
+          command = "${pkgs.coreutils}/bin/tee";
+          options = ["NOPASSWD"];
+        }
+        {
+          command = "${pkgs.tlp}/bin/tlp";
+          options = ["NOPASSWD"];
+        }
+      ];
+    }
+  ];
 }

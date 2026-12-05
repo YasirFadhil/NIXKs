@@ -1,8 +1,8 @@
-{ config, ... }:
-{
+{config, ...}: {
   programs = {
     nushell = {
       enable = true;
+      loadSessionVariables = false;
       configFile.text = ''
         # config.nu
 
@@ -58,8 +58,10 @@
         alias nh-clean = nh clean all --keep 3
 
         # Dynamic aliases with username from var.nix
-        alias nh-switch = nh os switch /home/${config.var.username}/.config/nixos -H nixosss --ask
+        alias nh-switch = nh os switch /home/${config.var.username}/.config/nixos -H ${config.var.hostname} --ask
+        alias nh-dry = nh os switch /home/${config.var.username}/.config/nixos -H ${config.var.hostname} --dry
         alias cdn = cd ~/.config/nixos
+
       '';
       envFile.text = ''
         zoxide init nushell | save -f ~/.zoxide.nu

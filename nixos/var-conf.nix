@@ -1,6 +1,4 @@
-{ lib, ... }:
-
-{
+{lib, ...}: {
   options = {
     var = lib.mkOption {
       type = lib.types.submodule {
@@ -8,6 +6,10 @@
           username = lib.mkOption {
             type = lib.types.str;
             description = "Username for the system";
+          };
+          configDirectory = lib.mkOption {
+            type = lib.types.str;
+            description = "Path to the NixOS configuration directory";
           };
           powerKeyAction = lib.mkOption {
             type = lib.types.str;
@@ -32,6 +34,10 @@
               email = "";
             };
             description = "Git configuration";
+          };
+          hostname = lib.mkOption {
+            type = lib.types.str;
+            description = "Hostname for the system";
           };
         };
       };

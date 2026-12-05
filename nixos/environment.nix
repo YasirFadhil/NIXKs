@@ -1,22 +1,22 @@
-{ pkgs, ... }:
-{
+{pkgs, ...}: {
   environment.systemPackages = with pkgs; [
-  # Core System Utilities
+    # Core System Utilities
     # displaycal
     # argyllcms
     # colord
+    nautilus
+    sushi
+    gnome-disk-utility
+    baobab
+    seahorse
     wget
     curl
-    git
-    udisks
+    autokey
+    # git
     efibootmgr
-    dbus
-    gvfs
     mediawriter
     lm_sensors
-    polkit_gnome
-    gnome-keyring
-    upower
+    linuxPackages.cpupower
     xwayland-satellite
 
     # Audio/Video System
@@ -26,6 +26,7 @@
     pamixer
     playerctl
     ffmpeg_7
+    mpris-scrobbler
 
     # Development Tools (System-wide)
     python3
@@ -79,6 +80,7 @@
     # Screenshot Tools
     grim
     slurp
+    jq
 
     # Clipboard
     cliphist
@@ -86,7 +88,7 @@
     # System Control
     brightnessctl
   ];
-  
+
   environment.cosmic.excludePackages = with pkgs; [
     cosmic-edit
   ];
@@ -98,14 +100,23 @@
     evince
   ];
 
+  systemd.packages = [
+    pkgs.mpris-scrobbler
+  ];
+
+  systemd.user.services.mpris-scrobbler.wantedBy = [
+    "default.target"
+  ];
+
   system.userActivationScripts = {
     copy-fonts-local-share = {
       text = ''
+        chmod -R u+w ~/.local/share/fonts 2>/dev/null || true
         rm -rf ~/.local/share/fonts
         mkdir -p ~/.local/share/fonts
         cp ${pkgs.corefonts}/share/fonts/truetype/* ~/.local/share/fonts/
-        chmod 544 ~/.local/share/fonts
-        chmod 444 ~/.local/share/fonts/*
+        chmod 755 ~/.local/share/fonts
+        chmod 644 ~/.local/share/fonts/*
       '';
     };
   };
