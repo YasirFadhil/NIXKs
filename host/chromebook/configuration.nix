@@ -7,6 +7,7 @@
     ../../nixos/bootloader.nix
     ../../nixos/chromebook.nix
     ../../nixos/environment.nix
+    ../../nixos/hotspot.nix
     ../../nixos/intel.nix
     ../../nixos/localization.nix
     ../../nixos/networking.nix
@@ -68,6 +69,10 @@
     appimage = {
       enable = true;
       binfmt = true;
+    };
+
+    gpu-screen-recorder = {
+      enable = true;
     };
 
     # steam = {

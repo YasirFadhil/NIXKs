@@ -418,23 +418,36 @@ in {
 
       bind =
         [
+          # Window controls
           (bind (lua "mod .. \" + T\"") "hl.dsp.exec_cmd(\"kitty\")" {})
           (bind (lua "mod .. \" + Q\"") "hl.dsp.window.close()" repeating)
           (bind (lua "mod .. \" + F\"") "hl.dsp.window.fullscreen()" {})
-          (bind (lua "mod .. \" + M\"")
-            "hl.dsp.exec_cmd(\"sh -lc 'command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch \\\\\\\"hl.dsp.exit()\\\\\\\"'\")" {})
-          (bind (lua "mod .. \" + E\"") "hl.dsp.exec_cmd(\"nautilus\")" {})
           (bind (lua "mod .. \" + ALT + F\"") "hl.dsp.window.float({ action = \"toggle\" })" {})
           (bind (lua "mod .. \" + ALT + P\"") "hl.dsp.window.pseudo()" {})
-          (bind (lua "mod .. \" + J\"") "hl.dsp.layout(\"togglesplit\")" {})
+          (bind (lua "mod .. \" + M\"")
+            "hl.dsp.exec_cmd(\"sh -lc 'command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch \\\\\\\"hl.dsp.exit()\\\\\\\"'\")" {})
+
+          # Window navigation and layout
           (bind (lua "mod .. \" + LEFT\"") "hl.dsp.focus({ direction = \"left\" })" {})
           (bind (lua "mod .. \" + RIGHT\"") "hl.dsp.focus({ direction = \"right\" })" {})
           (bind (lua "mod .. \" + UP\"") "hl.dsp.focus({ direction = \"up\" })" {})
           (bind (lua "mod .. \" + DOWN\"") "hl.dsp.focus({ direction = \"down\" })" {})
+          (bind (lua "mod .. \" + J\"") "hl.dsp.layout(\"togglesplit\")" {})
+          (bind (lua "mod .. \" + ALT + LEFT\"") "hl.dsp.window.move({ direction = \"left\" })" {})
+          (bind (lua "mod .. \" + ALT + RIGHT\"") "hl.dsp.window.move({ direction = \"right\" })" {})
+          (bind (lua "mod .. \" + ALT + UP\"") "hl.dsp.window.move({ direction = \"up\" })" {})
+          (bind (lua "mod .. \" + ALT + DOWN\"") "hl.dsp.window.move({ direction = \"down\" })" {})
+
+          # Workspaces
           (bind (lua "mod .. \" + S\"") "hl.dsp.workspace.toggle_special(\"magic\")" {})
           (bind (lua "mod .. \" + SHIFT + S\"") "hl.dsp.window.move({ workspace = \"special:magic\" })" {})
           (bind (lua "mod .. \" + mouse_down\"") "hl.dsp.focus({ workspace = \"e+1\" })" {})
           (bind (lua "mod .. \" + mouse_up\"") "hl.dsp.focus({ workspace = \"e-1\" })" {})
+
+          # Applications
+          (bind (lua "mod .. \" + E\"") "hl.dsp.exec_cmd(\"nautilus\")" {})
+
+          # QuickShell modules
           (commandBind (lua "mod .. \" + SPACE\"") "qs ipc call launcher toggle" {})
           (commandBind (lua "mod .. \" + SHIFT + W\"") "qs ipc call wallpaper toggle" {})
           (commandBind (lua "mod .. \" + SHIFT + E\"") "qs ipc call emoji toggle" {})
@@ -446,28 +459,28 @@ in {
           (commandBind (lua "mod .. \" + C\"") "qs ipc call controlCenter toggle" {})
           (commandBind (lua "mod .. \" + B\"") "qs ipc call battery toggle" {})
 
-          # Single Power key toggles DPMS, with the documented timer workaround.
-          # (bind "XF86PowerOff"
-          # "function() hl.timer(function() hl.dispatch(hl.dsp.dpms({ action = \"toggle\" })) end, { timeout = 500, type = \"oneshot\" }) end"
-          # {})
-
-          (bind "XF86PowerOff" powerToggle locked)
-
+          # Mouse controls
           (bind (lua "mod .. \" + mouse:272\"") "hl.dsp.window.drag()" {mouse = true;})
           (bind (lua "mod .. \" + mouse:273\"") "hl.dsp.window.resize()" {mouse = true;})
 
-          (commandBind "XF86AudioRaiseVolume" "wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+" repeating)
-          (commandBind "XF86AudioLowerVolume" "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-" repeating)
-          (commandBind "XF86MonBrightnessUp" "brightnessctl -e4 -n2 set 5%+" repeating)
-          (commandBind "XF86MonBrightnessDown" "brightnessctl -e4 -n2 set 5%-" repeating)
+          # Power and hardware keys
+          (bind "XF86PowerOff" powerToggle locked)
+          (commandBind "XF86AudioRaiseVolume" "wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 2%+" (repeating // locked))
+          (commandBind "XF86AudioLowerVolume" "wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%-" (repeating // locked))
           (commandBind "XF86AudioMute" "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle" repeating)
           (commandBind "XF86AudioMicMute" "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle" repeating)
+          (commandBind "XF86MonBrightnessUp" "brightnessctl -e4 -n2 set 2%+" (repeating // locked))
+          (commandBind "XF86MonBrightnessDown" "brightnessctl -e4 -n2 set 2%-" (repeating // locked))
 
+          # Screenshots
           (commandBind "Print" "~/.config/quickshell/scripts/screenshot.sh full" locked)
           (commandBind "SHIFT + Print" "~/.config/quickshell/scripts/screenshot.sh region" locked)
-          (commandBind "XF86AudioNext" "playerctl next" locked)
-          (commandBind "XF86AudioPause" "playerctl play-pause" locked)
+          (commandBind "ALT + Print" "~/.config/quickshell/scripts/screenshot.sh window" {})
+
+          # Media playback
           (commandBind "XF86AudioPlay" "playerctl play-pause" locked)
+          (commandBind "XF86AudioPause" "playerctl play-pause" locked)
+          (commandBind "XF86AudioNext" "playerctl next" locked)
           (commandBind "XF86AudioPrev" "playerctl previous" locked)
         ]
         ++ workspaceBinds;

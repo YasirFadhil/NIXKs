@@ -20,7 +20,8 @@
     # ../../home/programs/claude-desk
     ../../home/programs/fastfetch
     # ../../home/programs/foot
-    # ../../home/programs/ghostty
+    ../../home/programs/kitty
+    ../../home/programs/ghostty
     # ../../home/programs/gnom
     ../../home/programs/helium
     ../../home/programs/nushell
@@ -31,7 +32,7 @@
     ../../home/programs/starship
     ../../home/programs/swappy
     ../../home/programs/zed
-    # ../../home/programs/zen
+    ../../home/programs/zen
     ../../home/programs/zsh
 
     # other

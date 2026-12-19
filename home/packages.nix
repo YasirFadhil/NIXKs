@@ -8,7 +8,7 @@ with pkgs; [
   # (import ./scripts/audio-sink.nix { inherit pkgs; })
 
   # Terminal Emulators
-  kitty
+  # kitty
   # ghostty
   # alacritty
   # foot
@@ -55,6 +55,7 @@ with pkgs; [
 
   # System Tools
   # winbox4
+  snapshot
   fd
   swaybg
   hyphen

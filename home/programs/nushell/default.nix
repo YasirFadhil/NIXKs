@@ -2,7 +2,7 @@
   programs = {
     nushell = {
       enable = true;
-      loadSessionVariables = false;
+      loadSessionVariables = true;
       configFile.text = ''
         # config.nu
 
