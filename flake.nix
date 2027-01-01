@@ -6,6 +6,10 @@
       url = "github:nixos/nixpkgs/nixos-unstable";
     };
 
+    nixpkgs-python = {
+      url = "github:nixos/nixpkgs/c555305170f8bdcc9d420912c04cdf3d6d61d08c";
+    };
+
     nix-cachyos-kernel = {
       url = "github:xddxdd/nix-cachyos-kernel/release";
     };
@@ -136,6 +140,14 @@
 
       nixpkgs.overlays = [
         nix-cachyos-kernel.overlays.pinned
+
+        (final: prev: {
+          python3_legacy =
+            (import inputs.nixpkgs-python {
+              system = prev.stdenv.hostPlatform.system;
+            }).python3;
+        })
+
         # niri.overlays.niri
         #
         # (final: prev: {

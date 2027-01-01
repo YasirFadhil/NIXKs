@@ -1,4 +1,7 @@
-{pkgs ? {}, ...}:
+{
+  pkgs ? {},
+  ...
+}:
 #let
 # extraGames = if inputs ? freesmlauncher then [ inputs.freesmlauncher.packages."${pkgs.stdenv.hostPlatform.system}".default ] else [];
 #in
@@ -75,6 +78,7 @@ with pkgs; [
 
   # File Management and Viewers
   kdePackages.gwenview
+  kdePackages.kimageformats
   # libreoffice
   # gimp3
   swappy
@@ -131,7 +135,7 @@ with pkgs; [
   fastfetch
 
   # Text Editor Alt
-  # onlyoffice-desktopeditors
+  onlyoffice-desktopeditors
 
   # Games
   # steam-run

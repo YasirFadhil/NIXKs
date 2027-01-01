@@ -1,4 +1,8 @@
-{lib, ...}: {
+{
+  lib,
+  pkgs,
+  ...
+}: {
   imports = [
     # Include the results of the hardware scan.
     ./hardware-configuration.nix
@@ -69,6 +73,13 @@
     appimage = {
       enable = true;
       binfmt = true;
+      package = pkgs.appimage-run.override {
+        extraPkgs = pkgs: [
+          pkgs.webkitgtk_4_1
+          pkgs.libsoup_3
+          pkgs.glib-networking
+        ];
+      };
     };
 
     gpu-screen-recorder = {

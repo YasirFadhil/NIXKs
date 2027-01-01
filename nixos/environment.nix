@@ -1,5 +1,7 @@
 {pkgs, ...}: {
   environment.systemPackages = with pkgs; [
+    (pkgs.callPackage ../home/ytm-rs.nix {})
+    (pkgs.callPackage ../home/freesmlauncher.nix {})
     # Core System Utilities
     # displaycal
     # argyllcms
@@ -29,7 +31,8 @@
     mpris-scrobbler
 
     # Development Tools (System-wide)
-    python3
+    # python3
+    python3_legacy.out
     qt6.qtbase
     qt6.qtdeclarative
     qt6.qttools

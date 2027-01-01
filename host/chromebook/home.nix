@@ -10,6 +10,7 @@
     ../../home/systems/hypr
     # ../../home/systems/niri
     # ./systems/noctalia
+    ../../home/systems/onlyoffice
     ../../home/systems/quickshell
     # ./systems/swaync
     # ../../home/systems/swaylock

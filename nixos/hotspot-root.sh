@@ -55,11 +55,23 @@ case "${1:-}" in
         pw="${5:?missing password}"
         band="${6:-5}"
         chan="${7:-149}"
+        hidden="${8:-0}"
+        isolate="${9:-0}"
+        share_mode="${10:-nat}"
 
         args=(--daemon --pidfile "$PID_FILE" --logfile "$LOG_FILE" --ieee80211n)
+        if [[ "$hidden" == "1" ]]; then
+            args+=(--hidden)
+        fi
+        if [[ "$isolate" == "1" ]]; then
+            args+=(--isolate-clients)
+        fi
+        if [[ "$share_mode" == "none" ]]; then
+            args+=(-n)
+        fi
         freq=""
 
-        if [[ "$ap" == "$inet" ]]; then
+        if [[ "$share_mode" != "none" && "$ap" == "$inet" ]]; then
             check_concurrent || exit 1
             freq="$(sta_freq "$ap")"
         fi
@@ -90,7 +102,11 @@ case "${1:-}" in
         create_ap --stop "$ap" >/dev/null 2>&1 || true
         rm -f "$PID_FILE" "$LOG_FILE"
 
-        create_ap "${args[@]}" "$ap" "$inet" "$ssid" "$pw" >/dev/null 2>&1 || true
+        if [[ "$share_mode" == "none" ]]; then
+            create_ap "${args[@]}" "$ap" "$ssid" "$pw" >/dev/null 2>&1 || true
+        else
+            create_ap "${args[@]}" "$ap" "$inet" "$ssid" "$pw" >/dev/null 2>&1 || true
+        fi
 
         # --daemon langsung return sebelum AP naik: tunggu sampai ada interface type AP,
         # lalu pastikan dia bertahan beberapa detik (kalau mati cepat, laporkan sebagai gagal).
